@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Golem — Интерактивный прототип</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e0;height:100vh;display:flex;flex-direction:column;overflow:hidden;user-select:none;}
+
+/* ─── BANNER ── */
+#state-banner{text-align:center;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px;background:#0a0c14;border-bottom:1px solid #1a1c28;color:#445;transition:background .4s,color .4s;}
+
+/* Scenario rail */
+#scenario-rail{display:grid;grid-template-columns:minmax(210px,280px) 1fr minmax(180px,260px);gap:6px;padding:6px;background:#080a12;border-bottom:1px solid #161928;flex-shrink:0;}
+.rail-card{background:#0c0f18;border:1px solid #171b2b;border-radius:7px;padding:7px 9px;min-width:0;}
+.rail-title{font-size:8px;text-transform:uppercase;letter-spacing:.11em;color:#30384d;font-weight:800;margin-bottom:5px;}
+.persona-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.persona-chip{border:1px solid #1d2638;background:#101521;border-radius:5px;padding:5px 6px;cursor:pointer;transition:all .18s;}
+.persona-chip:hover,.persona-chip.active{border-color:#4266a8;background:#13223a;}
+.persona-name{font-size:10px;color:#7ea6dc;font-weight:800;}
+.persona-need{font-size:8px;color:#465267;line-height:1.35;margin-top:1px;}
+.flow-track{display:flex;gap:4px;align-items:stretch;height:100%;}
+.flow-step{flex:1;border:1px solid #1c2232;background:#0b0e16;border-radius:5px;padding:5px 6px;cursor:pointer;min-width:0;transition:all .18s;}
+.flow-step:hover,.flow-step.active{border-color:#5476b6;background:#101a2d;}
+.flow-step.warn.active{border-color:#a88418;background:#181306;}
+.flow-step.crit.active{border-color:#913333;background:#180909;}
+.flow-num{font-size:8px;color:#39445a;font-family:monospace;}
+.flow-label{font-size:9px;color:#72809a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.flow-step.active .flow-label{color:#b6c8e8;}
+.scenario-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.mini-action{background:#101521;border:1px solid #20283a;border-radius:5px;color:#7188ad;font-size:9px;font-weight:700;padding:6px 7px;cursor:pointer;text-align:left;}
+.mini-action:hover{filter:brightness(1.25);border-color:#405d93;}
+.mini-action.warn{color:#b99b26;border-color:#4e3a09;background:#171205;}
+.mini-action.crit{color:#d48a8a;border-color:#593030;background:#180909;}
+.mini-action.demo{color:#67a7d8;border-color:#164064;background:#071522;}
+
+/* ─── BLOCK 1 ── */
+#block1{background:#0a0c14;border-bottom:1px solid #1a1c28;padding:0 14px;height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;}
+.logo{font-size:14px;font-weight:800;color:#5070e0;letter-spacing:.06em;}
+.nav-tabs{display:flex;height:100%;}
+.nav-tab{padding:0 12px;font-size:11px;display:flex;align-items:center;color:#445;border-bottom:2px solid transparent;cursor:pointer;}
+.nav-tab.active{color:#b0c8f8;border-bottom-color:#5070e0;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+#sys-status{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;border:1px solid #1a4030;background:#0d1f14;font-weight:600;font-size:10px;color:#50b070;transition:all .4s;}
+#run-counter{color:#334;font-size:10px;}
+#clock{color:#334;font-size:10px;font-family:monospace;}
+.demo-btn{padding:3px 10px;border-radius:4px;border:1px solid #1e3a58;background:#0a1828;color:#4080b0;font-size:10px;font-weight:600;cursor:pointer;}
+.demo-btn.active{background:#103050;border-color:#4090d0;color:#70c0f0;}
+
+/* ─── WORKSPACE ── */
+#workspace{display:grid;grid-template-columns:200px 1fr 240px;grid-template-rows:1fr 1fr;gap:5px;padding:5px;flex:1;min-height:0;}
+.block{background:#12141e;border:1px solid #1a1c2a;border-radius:7px;padding:9px;overflow:hidden;display:flex;flex-direction:column;gap:6px;}
+.blk-title{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#2a3040;font-weight:700;flex-shrink:0;}
+
+/* Block 2 */
+#block2{grid-column:1;grid-row:1;}
+.env-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #181a28;font-size:10px;}
+.env-row:last-child{border:none;}
+.env-l{color:#445;}
+.env-v{font-family:monospace;font-size:10px;color:#7090b0;}
+.bdg{padding:1px 6px;border-radius:3px;font-size:9px;font-weight:600;}
+.bdg-ok{background:#0a1f14;color:#408060;border:1px solid #14402a;}
+.bdg-ld{background:#0a1428;color:#507090;border:1px solid #142850;}
+
+/* Block 3 */
+#block3{grid-column:1;grid-row:2;}
+.mission-box{background:#0a0c14;border:1px solid #181a28;border-radius:4px;padding:7px;font-size:10px;font-family:monospace;color:#506070;line-height:1.7;flex:1;}
+
+/* Block 4 — CANVAS SIM */
+#block4{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:0;}
+#sim-wrap{flex:1;position:relative;min-height:0;border-radius:6px;overflow:hidden;background:#070910;border:1px solid #1a1c2a;}
+#sim-canvas{width:100%;height:100%;display:block;}
+#sim-overlay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;background:rgba(7,9,16,.76);border:1px solid rgba(70,105,170,.35);border-radius:999px;padding:8px 16px;font-size:12px;color:#6f8fc6;font-family:monospace;letter-spacing:.04em;pointer-events:none;transition:opacity .5s,background .3s,color .3s;box-shadow:0 12px 36px rgba(0,0,0,.32);}
+#anom-alert{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;
+  background:rgba(20,16,0,.92);border:2px solid #b08000;border-radius:6px;
+  padding:6px 16px;font-size:11px;font-weight:700;color:#d0a010;white-space:nowrap;text-align:center;
+  animation:pulse-warn .8s ease-in-out infinite;}
+.spacebar-hint{background:#0a0c14;border:1px solid #181a28;border-radius:4px;padding:4px 10px;font-size:9px;color:#2a3040;text-align:center;flex-shrink:0;margin-top:4px;}
+.kbd{display:inline-block;background:#141620;border:1px solid #252840;border-radius:2px;padding:0px 4px;font-family:monospace;font-size:9px;color:#6070a0;}
+
+/* Block 5 */
+#block5{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:7px;}
+.telem-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex-shrink:0;}
+.t-cell{background:#0a0c14;border:1px solid #181a28;border-radius:4px;padding:5px 7px;}
+.t-name{font-size:8px;text-transform:uppercase;color:#2a3040;margin-bottom:1px;}
+.t-val{font-size:14px;font-weight:700;font-family:monospace;}
+.t-unit{font-size:8px;color:#2a3040;}
+.v-ok{color:#5080b0;}.v-warn{color:#b09010;}.v-crit{color:#d0d0d0;}
+.t-shape{font-size:9px;margin-top:1px;}
+.s-ok{color:#5080b0;}.s-warn{color:#b09010;}.s-crit{color:#d0d0d0;}
+#log-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;min-height:0;}
+.log-e{font-size:10px;font-family:monospace;padding:3px 5px;border-radius:3px;border-left:2px solid;line-height:1.4;}
+.l-ok  {background:#080e0c;border-color:#14402a;color:#408060;}
+.l-warn{background:#0e0c00;border-color:#503800;color:#908020;}
+.l-crit{background:#0e0808;border-color:#501010;color:#b04040;}
+.l-sys {background:#080a14;border-color:#14183a;color:#30406a;}
+
+/* ─── BLOCK 6 ── */
+#block6{background:#0a0c14;border:2px solid #283870;border-radius:9px;padding:9px 13px;margin:0 5px 5px;display:grid;grid-template-columns:180px 1fr 180px;gap:10px;position:relative;min-height:200px;flex-shrink:0;}
+#b6-label{position:absolute;top:-9px;left:16px;background:#283870;color:#8090d0;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:1px 8px;border-radius:3px;}
+
+/* E-Stop */
+#estop-col{display:flex;flex-direction:column;gap:5px;}
+#estop-btn{width:100%;padding:12px 6px;border:3px solid #c03030;border-radius:6px;color:#fff;font-size:12px;font-weight:900;text-align:center;cursor:pointer;letter-spacing:.04em;
+  background:repeating-linear-gradient(45deg,#580000,#580000 6px,#3a0000 6px,#3a0000 12px);transition:filter .1s;}
+#estop-btn:hover{filter:brightness(1.4);}
+#estop-btn:active{filter:brightness(2);}
+#estop-btn .stop-key{display:block;font-size:9px;color:#ff9090;font-weight:400;margin-top:2px;}
+.estop-note{background:#0e0000;border:1px solid #2a0a0a;border-radius:3px;padding:4px 6px;font-size:9px;color:#703030;line-height:1.4;}
+#status-panel{display:flex;flex-direction:column;gap:3px;}
+.si{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:4px;border:1px solid;font-size:10px;transition:all .4s;}
+.si-ok  {background:#060e0a;border-color:#14301a;}
+.si-warn{background:#0e0c00;border-color:#3a2800;}
+.si-crit{background:#0e0600;border-color:#3a0e0e;}
+.si-shape{width:10px;height:10px;flex-shrink:0;}
+.sh-circle {border-radius:50%;background:#4070a0;}
+.sh-triangle{width:0;height:0;background:transparent!important;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #a08010;border-radius:0!important;}
+.sh-square  {border-radius:2px;background:#a03030;}
+.si-text{flex:1;}
+.si-label{font-weight:600;font-size:9px;color:#8090a0;}
+.si-sub{font-size:8px;color:#2a3040;}
+.si-val{font-family:monospace;font-size:10px;font-weight:700;}
+.col-ok{color:#4070a0;}.col-warn{color:#a08010;}.col-crit{color:#a03030;}
+.proto-hint{font-size:8px;color:#1e2030;font-style:italic;}
+
+.col-div{border-left:1px dashed #181a28;margin:0 1px;}
+
+/* Console */
+#console-col{display:flex;flex-direction:column;gap:4px;}
+.con-header{display:flex;justify-content:space-between;align-items:center;}
+.con-title{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#2a3040;font-weight:700;}
+.con-badge{background:#0a1428;color:#4060a0;font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid #142050;}
+#console-out{background:#060810;border:1px solid #10121e;border-radius:4px;padding:5px 7px;font-family:monospace;font-size:10px;height:82px;overflow-y:auto;display:flex;flex-direction:column;gap:1px;}
+.co-sys{color:#202a50;}.co-ok{color:#306080;}.co-warn{color:#806010;}.co-cmd{color:#8090a0;}.co-err{color:#803030;}
+#console-input-row{display:flex;align-items:center;gap:4px;background:#060810;border:1px solid #203080;border-radius:4px;padding:4px 7px;}
+.con-prompt{color:#3050c0;font-family:monospace;font-size:11px;font-weight:700;flex-shrink:0;}
+#con-input{flex:1;background:transparent;border:none;outline:none;font-family:monospace;font-size:10px;color:#90a8c0;}
+#ac-row{display:flex;gap:3px;flex-wrap:wrap;}
+.ac{background:#0a0e1a;border:1px solid #18203a;border-radius:2px;padding:2px 5px;font-size:9px;font-family:monospace;color:#304060;cursor:pointer;}
+.ac:hover{border-color:#304080;color:#6080a0;}
+#hist-row{display:flex;gap:3px;flex-wrap:wrap;}
+.hc{background:#060810;border:1px solid #101218;border-radius:2px;padding:2px 5px;font-size:9px;font-family:monospace;color:#202830;cursor:pointer;}
+.hc:hover{border-color:#20305a;color:#405070;}
+.kbd-row{display:flex;gap:6px;flex-wrap:wrap;}
+.kbd-e{font-size:9px;color:#1a2030;display:flex;align-items:center;gap:2px;}
+
+/* Actions */
+#actions-col{display:flex;flex-direction:column;gap:4px;}
+.act-title{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#2a3040;font-weight:700;margin-bottom:1px;}
+.act-btn{width:100%;padding:6px 9px;border-radius:5px;font-size:10px;font-weight:600;border:1px solid;display:flex;align-items:center;gap:6px;cursor:pointer;transition:filter .15s;}
+.act-btn:hover{filter:brightness(1.3);}
+.act-btn:active{filter:brightness(1.7);}
+.act-btn .bi{font-size:12px;flex-shrink:0;}
+.act-btn .bt{flex:1;}
+.act-btn .bl{display:block;}
+.act-btn .bs{font-size:8px;color:#2a3040;font-weight:400;}
+.act-btn .bk{font-size:8px;background:#060810;border:1px solid #181a28;border-radius:2px;padding:0px 3px;font-family:monospace;color:#2a3040;flex-shrink:0;}
+#btn-launch{background:#060e18;border-color:#0e3050;color:#4080b0;}
+#btn-anom  {background:#140a00;border-color:#503008;color:#a07020;display:none;}
+#btn-pause {background:#0e0e00;border-color:#302800;color:#808010;}
+#btn-pdf   {background:#0e0614;border-color:#30144a;color:#7040a0;}
+#btn-batch {background:#001414;border-color:#003838;color:#208080;}
+
+/* Overlays */
+#demo-overlay{display:none;position:fixed;inset:0;background:#080a10;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.demo-kpi-row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.demo-kpi{background:#0e1020;border:1px solid #182040;border-radius:9px;padding:18px 28px;text-align:center;min-width:140px;}
+.demo-kpi-val{font-size:32px;font-weight:800;color:#5080d0;}
+.demo-kpi-label{font-size:11px;color:#334;margin-top:3px;}
+#demo-close{position:absolute;top:14px;right:16px;background:#0e1020;border:1px solid #182040;color:#445;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:11px;}
+#pdf-overlay{display:none;position:fixed;inset:0;background:rgba(8,10,16,.92);z-index:300;align-items:center;justify-content:center;flex-direction:column;}
+body.pdf-mode #pdf-overlay{display:flex;}
+.pdf-box{background:#0e1020;border:1px solid #202850;border-radius:10px;padding:28px 42px;text-align:center;}
+.pdf-icon{font-size:36px;margin-bottom:6px;}
+.pdf-title{font-size:14px;font-weight:700;color:#a0b0d0;margin-bottom:3px;}
+.pdf-sub{font-size:11px;color:#334;}
+.pdf-close{margin-top:16px;background:#141828;border:1px solid #202850;color:#5070a0;padding:7px 20px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;}
+
+@keyframes pulse-warn{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes estop-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5)}}
+body.anomaly #estop-btn{animation:estop-pulse .6s ease-in-out infinite;}
+body.anomaly #anom-alert{display:block;}
+@media (max-width: 980px){
+  body{height:auto;min-height:100vh;overflow:auto;}
+  #scenario-rail{grid-template-columns:1fr;}
+  #workspace{grid-template-columns:1fr;grid-template-rows:auto auto 420px auto;height:auto;min-height:0;}
+  #block2,#block3,#block4,#block5{grid-column:1;grid-row:auto;}
+  #block6{grid-template-columns:1fr;min-height:0;}
+  .col-div{display:none;}
+}
+</style>
+</head>
+<body class="pre">
+
+<div id="state-banner">▷ ОЖИДАНИЕ ЗАПУСКА — нажмите Ctrl+R или кнопку ЗАПУСТИТЬ</div>
+
+<div id="scenario-rail">
+  <div class="rail-card">
+    <div class="rail-title">UX-персоны</div>
+    <div class="persona-list">
+      <div class="persona-chip active" onclick="selectPersona(this,'Sarah: CLI всегда активна, быстрые повторы прогонов и команды без мыши.')"><div class="persona-name">Sarah</div><div class="persona-need">оператор · 20+ прогонов</div></div>
+      <div class="persona-chip" onclick="selectPersona(this,'Dr. Stone: Kill Switch, raw-метрики и статусы без зависимости от красного/зелёного.')"><div class="persona-name">Dr. Stone</div><div class="persona-need">робототехника · safety</div></div>
+      <div class="persona-chip" onclick="selectPersona(this,'Richard: Demo Mode и PDF-отчёт без технического шума для инвесторов.')"><div class="persona-name">Richard</div><div class="persona-need">CEO · инвесторы</div></div>
+      <div class="persona-chip" onclick="selectPersona(this,'Alex: подсказки, безопасные действия и понятные статусы вместо спагетти-графиков.')"><div class="persona-name">Alex</div><div class="persona-need">junior DS · обучение</div></div>
+    </div>
+  </div>
+  <div class="rail-card">
+    <div class="rail-title">User Flow опасного запуска</div>
+    <div class="flow-track">
+      <div class="flow-step active" data-flow="pre" onclick="focusFlow('pre')"><div class="flow-num">01</div><div class="flow-label">Pre-flight</div></div>
+      <div class="flow-step" data-flow="running" onclick="launchSim()"><div class="flow-num">02</div><div class="flow-label">Запуск</div></div>
+      <div class="flow-step warn" data-flow="anomaly" onclick="triggerAnomaly()"><div class="flow-num">03</div><div class="flow-label">Аномалия</div></div>
+      <div class="flow-step crit" data-flow="stopped" onclick="emergencyStop()"><div class="flow-num">04</div><div class="flow-label">E-Stop</div></div>
+      <div class="flow-step" data-flow="pdf" onclick="exportPDF()"><div class="flow-num">05</div><div class="flow-label">PDF</div></div>
+      <div class="flow-step" data-flow="next" onclick="nextRun()"><div class="flow-num">06</div><div class="flow-label">Ещё прогон</div></div>
+    </div>
+  </div>
+  <div class="rail-card">
+    <div class="rail-title" id="persona-note">Sarah: CLI всегда активна, быстрые повторы прогонов и команды без мыши.</div>
+    <div class="scenario-actions">
+      <button class="mini-action" onclick="launchSim()">▶ Старт</button>
+      <button class="mini-action warn" onclick="triggerAnomaly()">▲ Аномалия</button>
+      <button class="mini-action crit" onclick="emergencyStop()">■ Ctrl+E</button>
+      <button class="mini-action demo" onclick="toggleDemo()">Demo Mode</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK 1 -->
+<div id="block1">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div class="logo">⬡ PROJECT GOLEM</div>
+    <div style="font-size:8px;color:#1e2030;text-transform:uppercase;letter-spacing:.08em;">Блок 1 — Навигация</div>
+    <div class="nav-tabs">
+      <div class="nav-tab active">Симуляция</div>
+      <div class="nav-tab">Конфигурация</div>
+      <div class="nav-tab">Архив прогонов</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div id="sys-status">● Система: READY</div>
+    <div id="run-counter">Прогон #<span id="run-num">7</span>&thinsp;/&thinsp;20</div>
+    <div id="clock">--:--:--</div>
+    <button class="demo-btn" id="demo-toggle" onclick="toggleDemo()">📊 Demo Mode</button>
+  </div>
+</div>
+
+<!-- WORKSPACE -->
+<div id="workspace">
+  <div class="block" id="block2">
+    <div class="blk-title">Блок 2 — Инициализация среды</div>
+    <div class="env-row"><span class="env-l">3D-сцена</span><span class="bdg bdg-ld">▓ Загружена</span></div>
+    <div class="env-row"><span class="env-l">Гравитация</span><span class="env-v">9.81 м/с²</span></div>
+    <div class="env-row"><span class="env-l">Ветер</span><span class="env-v" id="wind-val">8 km/h · SE</span></div>
+    <div class="env-row"><span class="env-l">Турбулентность</span><span class="env-v">LOW</span></div>
+    <div class="env-row"><span class="env-l">Физ. движок</span><span class="bdg bdg-ok">● OK</span></div>
+  </div>
+
+  <div class="block" id="block3">
+    <div class="blk-title">Блок 3 — Mission Brief</div>
+    <div class="mission-box">ЦЕЛЬ: Облёт периметра склада А-4
+АГЕНТ: Golem-v2.3-phys
+МАРШРУТ: 8 точек · 340м
+ВЫСОТА: 12–15м
+ОГРАНИЧЕНИЯ: ветер &lt;15 km/h</div>
+  </div>
+
+  <!-- BLOCK 4 — CANVAS -->
+  <div class="block" id="block4" style="padding:0;gap:0;">
+    <div class="blk-title" style="padding:8px 10px 4px;">Блок 4 — Визуализация 3D-симуляции</div>
+    <div id="sim-wrap">
+      <canvas id="sim-canvas"></canvas>
+      <div id="sim-overlay">▷ Нажмите ЗАПУСТИТЬ ПРОГОН для старта</div>
+      <div id="anom-alert">▲ ПРЕДУПРЕЖДЕНИЕ: PITCH &gt; 10°&nbsp;&nbsp;[ТИП: ПРЕВЫШЕНИЕ ПОРОГА]</div>
+    </div>
+    <div class="spacebar-hint" style="margin:4px 8px 6px;">
+      <span class="kbd">Пробел</span> = Пауза / Возобновление 3D &nbsp;|&nbsp;
+      <span class="kbd">Ctrl+E</span> = Emergency Stop &nbsp;|&nbsp;
+      <span class="kbd">Ctrl+A</span> = Симулировать аномалию
+    </div>
+  </div>
+
+  <!-- BLOCK 5 -->
+  <div class="block" id="block5">
+    <div class="blk-title">Блок 5 — Телеметрия и логи</div>
+    <div class="telem-grid">
+      <div class="t-cell"><div class="t-name">ROLL</div><div class="t-val v-ok" id="t-roll">2.1<span class="t-unit">°</span></div><div class="t-shape s-ok" id="s-roll">● НОРМА</div></div>
+      <div class="t-cell"><div class="t-name">PITCH</div><div class="t-val v-ok" id="t-pitch">3.2<span class="t-unit">°</span></div><div class="t-shape s-ok" id="s-pitch">● НОРМА</div></div>
+      <div class="t-cell"><div class="t-name">YAW RATE</div><div class="t-val v-ok" id="t-yaw">0.3<span class="t-unit">°/s</span></div><div class="t-shape s-ok" id="s-yaw">● НОРМА</div></div>
+      <div class="t-cell"><div class="t-name">JITTER</div><div class="t-val v-ok" id="t-jit">4<span class="t-unit">ms</span></div><div class="t-shape s-ok" id="s-jit">● НОРМА</div></div>
+    </div>
+    <div id="log-list">
+      <div class="log-e l-sys">[SYS] Project Golem v2.3 готов к запуску</div>
+      <div class="log-e l-ok">[OK]  3D-сцена загружена · 2.1s</div>
+      <div class="log-e l-ok">[OK]  Физ. движок инициализирован</div>
+      <div class="log-e l-ok">[OK]  Агент Golem-v2.3-phys загружен</div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK 6 -->
+<div id="block6">
+  <div id="b6-label">Блок 6 — Панель управления</div>
+
+  <div id="estop-col">
+    <div id="estop-btn" onclick="emergencyStop()" title="Ctrl+E">
+      ⬛ EMERGENCY STOP
+      <span class="stop-key">Ctrl+E · НЕ Пробел!</span>
+    </div>
+    <div class="estop-note">▣ Паттерн+иконка+текст<br>Критичность ≠ только цвет (протанопия)</div>
+    <div id="status-panel">
+      <div class="si si-ok" id="si-agent"><div class="si-shape sh-circle" id="sh-agent"></div><div class="si-text"><div class="si-label">АГЕНТ</div><div class="si-sub">Golem-v2.3-phys</div></div><div class="si-val col-ok" id="sv-agent">READY</div></div>
+      <div class="si si-ok" id="si-pitch"><div class="si-shape sh-circle" id="sh-pitch"></div><div class="si-text"><div class="si-label">PITCH</div><div class="si-sub">Порог: 10°</div></div><div class="si-val col-ok" id="sv-pitch">3.2°</div></div>
+      <div class="si si-ok" id="si-conn"> <div class="si-shape sh-circle" id="sh-conn"></div> <div class="si-text"><div class="si-label">СВЯЗЬ</div><div class="si-sub">Latency</div></div><div class="si-val col-ok" id="sv-conn">4ms</div></div>
+    </div>
+    <div class="proto-hint">● круг=OK &nbsp;▲ треуг.=WARN &nbsp;■ кв.=CRIT</div>
+  </div>
+
+  <div class="col-div"></div>
+
+  <div id="console-col">
+    <div class="con-header"><div class="con-title">Консоль команд</div><div class="con-badge">⌨ Всегда активна</div></div>
+    <div id="console-out">
+      <div class="co-sys"># Golem CLI · Введите команду ниже</div>
+      <div class="co-ok">[OK] Система готова к запуску</div>
+    </div>
+    <div id="console-input-row">
+      <div class="con-prompt">golem&gt;</div>
+      <input id="con-input" placeholder="команда... Tab=подсказки" autocomplete="off" spellcheck="false"/>
+    </div>
+    <div id="ac-row">
+      <div class="ac" onclick="fillCmd('reduce wind speed 6')">reduce wind speed</div>
+      <div class="ac" onclick="fillCmd('set pitch_limit 14')">set pitch_limit</div>
+      <div class="ac" onclick="fillCmd('status')">status</div>
+      <div class="ac" onclick="fillCmd('set alt_max 15')">set alt_max</div>
+      <div class="ac" onclick="fillCmd('agent restart')">agent restart</div>
+    </div>
+    <div style="font-size:8px;color:#1e2030;margin-top:1px;">История ↑↓</div>
+    <div id="hist-row"></div>
+    <div class="kbd-row">
+      <div class="kbd-e"><span class="kbd">Tab</span>автодополнение</div>
+      <div class="kbd-e"><span class="kbd">↑↓</span>история</div>
+      <div class="kbd-e"><span class="kbd">Ctrl+E</span>E-Stop</div>
+      <div class="kbd-e"><span class="kbd">Space</span>пауза 3D</div>
+      <div class="kbd-e"><span class="kbd">Ctrl+A</span>аномалия</div>
+    </div>
+  </div>
+
+  <div class="col-div"></div>
+
+  <div id="actions-col">
+    <div class="act-title">Быстрые действия</div>
+    <div class="act-btn" id="btn-launch" onclick="launchSim()"><span class="bi">▶</span><span class="bt"><span class="bl">Запустить прогон</span><span class="bs">Ctrl+R · старт симуляции</span></span><span class="bk">Ctrl+R</span></div>
+    <div class="act-btn" id="btn-anom" onclick="triggerAnomaly()"><span class="bi">▲</span><span class="bt"><span class="bl">Симулировать аномалию</span><span class="bs">Ctrl+A · тест warning</span></span><span class="bk">Ctrl+A</span></div>
+    <div class="act-btn" id="btn-pause" onclick="togglePause()"><span class="bi" id="pause-icon">⏸</span><span class="bt"><span class="bl" id="pause-label">Пауза 3D</span><span class="bs">Пробел · Блок 4</span></span><span class="bk">Space</span></div>
+    <div class="act-btn" id="btn-pdf" onclick="exportPDF()"><span class="bi">📄</span><span class="bt"><span class="bl">Экспорт PDF-отчёта</span><span class="bs">Ctrl+P · Richard / Dr.Stone</span></span><span class="bk">Ctrl+P</span></div>
+    <div class="act-btn" id="btn-batch" onclick="nextRun()"><span class="bi">⟳</span><span class="bt"><span class="bl">Ещё прогон</span><span class="bs">Sarah: 20+ симуляций/день</span></span></div>
+  </div>
+</div>
+
+<!-- DEMO MODE -->
+<div id="demo-overlay">
+  <button id="demo-close" onclick="toggleDemo()">✕ Выйти из Demo Mode</button>
+  <div style="font-size:12px;font-weight:700;color:#7090d0;letter-spacing:.1em;text-transform:uppercase;">PROJECT GOLEM · Investor Dashboard</div>
+  <div class="demo-kpi-row">
+    <div class="demo-kpi"><div class="demo-kpi-val">$2.4M</div><div class="demo-kpi-label">Сэкономлено на оборудовании</div></div>
+    <div class="demo-kpi"><div class="demo-kpi-val" id="d-runs">7</div><div class="demo-kpi-label">Успешных прогонов</div></div>
+    <div class="demo-kpi"><div class="demo-kpi-val">340ч</div><div class="demo-kpi-label">Симуляций сэкономлено</div></div>
+    <div class="demo-kpi"><div class="demo-kpi-val">99.2%</div><div class="demo-kpi-label">Точность физ. модели</div></div>
+  </div>
+  <div style="font-size:11px;color:#2a3040;max-width:480px;text-align:center;line-height:1.7;">Project Golem заменяет физические испытания AI-агентов виртуальной симуляцией.<br>Каждый прогон экономит $50 000 на оборудовании и 48 часов работы команды.</div>
+  <button class="pdf-close" onclick="exportPDF()">📄 Экспортировать PDF-отчёт</button>
+</div>
+
+<!-- PDF -->
+<div id="pdf-overlay">
+  <div class="pdf-box">
+    <div class="pdf-icon">📄</div>
+    <div class="pdf-title">PDF-отчёт сформирован</div>
+    <div class="pdf-sub">Прогон #<span id="pdf-run">7</span> · <span id="pdf-time">--:--</span><br>Готов для Richard и Dr. Stone</div>
+    <button class="pdf-close" onclick="closePDF()">✕ Закрыть</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+let state = 'pre';
+let isPaused = false;
+let stateBeforePause = 'running';
+let isDemo = false;
+let simTimer = null;
+let t = 0;
+let wpt = 0;
+let runNum = 7;
+let cmdHistory = [];
+let histIdx = -1;
+let windSpeed = 8;
+let droneAnomaly = false;
+
+// ─── CANVAS SETUP ───────────────────────────────────
+const canvas = document.getElementById('sim-canvas');
+const ctx = canvas.getContext('2d');
+let animFrame;
+
+// Waypoints in 0-1 space (relative)
+const WPT = [
+  [0.20, 0.25], [0.45, 0.12], [0.72, 0.18],
+  [0.82, 0.40], [0.75, 0.68], [0.50, 0.80],
+  [0.25, 0.72], [0.15, 0.48]
+];
+
+// Drone state
+let droneX = WPT[0][0];
+let droneY = WPT[0][1];
+let droneTargetX = WPT[0][0];
+let droneTargetY = WPT[0][1];
+let droneAngle = 0;
+let propAngle = 0;
+let currentWpt = 0;
+let trail = [];
+let particles = [];
+let windParticles = [];
+let scanAngle = 0;
+let hoverPhase = 0;
+
+// Resize canvas to match container
+function resizeCanvas() {
+  const wrap = document.getElementById('sim-wrap');
+  const r = wrap.getBoundingClientRect();
+  if (r.width > 0 && r.height > 0) {
+    canvas.width = r.width;
+    canvas.height = r.height;
+  }
+}
+
+window.addEventListener('resize', resizeCanvas);
+// Use ResizeObserver for reliable sizing after layout
+const _ro = new ResizeObserver(() => resizeCanvas());
+_ro.observe(document.getElementById('sim-wrap'));
+setTimeout(resizeCanvas, 100);
+
+// ─── DRAW LOOP ──────────────────────────────────────
+function drawFrame() {
+  const W = canvas.width, H = canvas.height;
+  if (!W || !H) { animFrame = requestAnimationFrame(drawFrame); return; }
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  const bg = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*.7);
+  bg.addColorStop(0, '#0d1020');
+  bg.addColorStop(1, '#060810');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  drawGrid(W, H);
+
+  // Radar sweep
+  if (state !== 'stopped') {
+    drawRadarSweep(W, H);
+    scanAngle += state === 'pre' ? 0.004 : 0.014;
+  }
+
+  // Route path
+  drawRoute(W, H);
+
+  // Trail
+  drawTrail(W, H);
+
+  // Wind particles
+  updateWindParticles(W, H);
+  drawWindParticles(W, H);
+
+  // Drone is visible even before launch: idle hover makes the simulation feel alive.
+  if (state === 'pre') {
+    updateIdleDrone(W, H);
+    drawDrone(W, H, true);
+  } else {
+    updateDrone(W, H);
+    drawDrone(W, H, false);
+  }
+
+  // Anomaly glow effect
+  if (state === 'anomaly') {
+    drawAnomalyPulse(W, H);
+  }
+
+  // HUD overlay
+  drawHUD(W, H);
+
+  animFrame = requestAnimationFrame(drawFrame);
+}
+
+function drawGrid(W, H) {
+  const step = Math.round(Math.min(W, H) / 13);
+  ctx.strokeStyle = 'rgba(50,80,160,0.22)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  // Brighter crosshair
+  ctx.strokeStyle = 'rgba(60,100,200,0.18)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+}
+
+function drawRadarSweep(W, H) {
+  const cx = droneX * W, cy = droneY * H; // sweep follows drone
+  const r = Math.max(W, H) * 0.9;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(scanAngle);
+  // Wider, brighter sweep wedge
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  g.addColorStop(0, droneAnomaly ? 'rgba(200,140,0,0.14)' : 'rgba(40,130,255,0.13)');
+  g.addColorStop(0.5, droneAnomaly ? 'rgba(200,140,0,0.05)' : 'rgba(40,130,255,0.04)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, r, -Math.PI/5, Math.PI/5);
+  ctx.closePath();
+  ctx.fillStyle = g;
+  ctx.fill();
+  // Leading edge line
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(Math.cos(Math.PI/5) * r, Math.sin(Math.PI/5) * r);
+  ctx.strokeStyle = droneAnomaly ? 'rgba(220,160,0,0.3)' : 'rgba(60,160,255,0.3)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRoute(W, H) {
+  if (WPT.length < 2) return;
+  // Completed segment (bright)
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(60,120,220,0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i <= Math.min(currentWpt, WPT.length-1); i++) {
+    const px = WPT[i][0]*W, py = WPT[i][1]*H;
+    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+  }
+  // Connect to drone
+  ctx.lineTo(droneX*W, droneY*H);
+  ctx.stroke();
+
+  // Remaining (dashed dim)
+  ctx.setLineDash([4, 6]);
+  ctx.strokeStyle = 'rgba(40,80,160,0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const fromIdx = Math.min(currentWpt, WPT.length-1);
+  ctx.moveTo(WPT[fromIdx][0]*W, WPT[fromIdx][1]*H);
+  for (let i = fromIdx+1; i < WPT.length; i++) {
+    ctx.lineTo(WPT[i][0]*W, WPT[i][1]*H);
+  }
+  // Close loop back to start
+  ctx.lineTo(WPT[0][0]*W, WPT[0][1]*H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Waypoint circles
+  WPT.forEach((p, i) => {
+    const px = p[0]*W, py = p[1]*H;
+    const done = i < currentWpt;
+    const active = i === currentWpt;
+    ctx.beginPath();
+    ctx.arc(px, py, active ? 8 : 5, 0, Math.PI*2);
+    ctx.fillStyle = done ? 'rgba(40,100,180,0.5)' : active ? 'rgba(80,160,255,0.8)' : 'rgba(30,50,100,0.4)';
+    ctx.fill();
+    ctx.strokeStyle = active ? 'rgba(120,200,255,0.9)' : 'rgba(40,80,160,0.4)';
+    ctx.lineWidth = active ? 2 : 1;
+    ctx.stroke();
+    // Number
+    ctx.fillStyle = active ? '#ffffff' : 'rgba(80,120,200,0.6)';
+    ctx.font = `bold ${active?9:8}px monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(i+1, px, py);
+  });
+}
+
+function drawTrail(W, H) {
+  for (let i = 1; i < trail.length; i++) {
+    const frac = i / trail.length;
+    const alpha = frac * 0.85;
+    const width = 1 + frac * 3;
+    ctx.beginPath();
+    ctx.moveTo(trail[i-1][0]*W, trail[i-1][1]*H);
+    ctx.lineTo(trail[i][0]*W, trail[i][1]*H);
+    ctx.strokeStyle = droneAnomaly
+      ? `rgba(220,160,0,${alpha})`
+      : `rgba(60,160,255,${alpha})`;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+}
+
+function updateIdleDrone(W, H) {
+  hoverPhase += 0.035;
+  propAngle += 0.18;
+  droneAngle = Math.sin(hoverPhase * 0.7) * 0.16;
+  const base = WPT[0];
+  droneX = base[0] + Math.sin(hoverPhase * 0.8) * 0.012;
+  droneY = base[1] + Math.cos(hoverPhase) * 0.010;
+  if (Math.random() < 0.28) {
+    trail.push([droneX, droneY]);
+    if (trail.length > 26) trail.shift();
+  }
+  const S = Math.min(W, H) / 400;
+  if (Math.random() < 0.3) {
+    particles.push({
+      x: droneX * W + (Math.random() - 0.5) * 34 * S,
+      y: droneY * H + 22 * S + Math.random() * 12 * S,
+      vx: (Math.random() - 0.5) * 0.8 * S,
+      vy: (0.8 + Math.random()) * S,
+      life: 1,
+      maxLife: 18 + Math.random() * 18,
+      r: 2 * S
+    });
+  }
+  particles = particles.filter(p => { p.x+=p.vx; p.y+=p.vy; p.life-=1/p.maxLife; return p.life>0; });
+}
+
+function updateDrone(W, H) {
+  if (isPaused || state === 'stopped') return;
+
+  // Move toward target waypoint
+  const tx = WPT[currentWpt][0], ty = WPT[currentWpt][1];
+  const dx = tx - droneX, dy = ty - droneY;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  const speed = 0.0038 + (windSpeed > 10 ? 0.0008 : 0);
+
+  if (dist < 0.015) {
+    currentWpt = (currentWpt + 1) % WPT.length;
+    wpt = currentWpt + 1;
+    id('h-wpt').textContent = wpt;
+  } else {
+    droneAngle = Math.atan2(dy, dx);
+    droneX += (dx/dist) * speed;
+    droneY += (dy/dist) * speed;
+  }
+
+  // Add to trail (every few frames)
+  if (Math.random() < 0.68) {
+    trail.push([droneX, droneY]);
+    if (trail.length > 120) trail.shift();
+  }
+
+  // Prop spin
+  propAngle += isPaused ? 0 : (droneAnomaly ? 0.46 : 0.36);
+
+  // Add thrust particles — scaled to canvas size
+  const S = Math.min(W, H) / 400; // scale factor
+  const armPx = 42 * S;
+  if (!isPaused && Math.random() < 0.82) {
+    for (let i = 0; i < 4; i++) {
+      const arm = (Math.PI/4) + i*(Math.PI/2);
+      const ax = droneX*W + Math.cos(droneAngle+arm)*armPx;
+      const ay = droneY*H + Math.sin(droneAngle+arm)*armPx;
+      particles.push({
+        x:ax, y:ay,
+        vx:(Math.random()-.5)*2*S, vy:(Math.random()-.5)*2*S + 1.5*S,
+        life:1, maxLife:18+Math.random()*18,
+        r: 2.5*S
+      });
+    }
+  }
+  particles = particles.filter(p => { p.x+=p.vx; p.y+=p.vy; p.life-=1/p.maxLife; return p.life>0; });
+}
+
+function drawDrone(W, H, idle=false) {
+  const bob = idle ? Math.sin(hoverPhase * 1.8) * Math.min(W, H) * 0.008 : 0;
+  const cx = droneX * W, cy = droneY * H + bob;
+  // Large enough to read as a drone, not just a telemetry marker.
+  const S = Math.min(W, H) / 400;
+  const V = idle ? 1.35 : 1.52;
+  const armLen = 58 * S * V;
+  const armW   = 7  * S * V;
+  const propR  = 25 * S * V;
+  const bodyR  = 19 * S * V;
+  const ledR   =  6 * S * V;
+  const glowR  = 95 * S * V;
+
+  const armAngles = [Math.PI/4, 3*Math.PI/4, 5*Math.PI/4, 7*Math.PI/4];
+  const isAnom = droneAnomaly;
+  const propColor  = isAnom ? '#ffcc00' : '#60c0ff';
+  const bodyColor  = isAnom ? '#c09000' : '#4878e0';
+  const armColor   = isAnom ? '#806000' : '#3060b0';
+  const glowColor0 = isAnom ? 'rgba(255,180,0,0.45)' : idle ? 'rgba(40,140,255,0.28)' : 'rgba(40,140,255,0.45)';
+  const glowColor1 = isAnom ? 'rgba(255,120,0,0.0)'  : 'rgba(40,100,255,0.0)';
+
+  // ── Big glow under drone ──
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+  glow.addColorStop(0, glowColor0);
+  glow.addColorStop(1, glowColor1);
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(cx, cy, glowR, 0, Math.PI*2); ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx + 14*S, cy + 34*S, 72*S*V, 22*S*V, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(droneAngle + Math.PI/4);
+  if (idle) ctx.globalAlpha = 0.9;
+
+  // ── Arms ──
+  armAngles.forEach(a => {
+    const ex = Math.cos(a)*armLen, ey = Math.sin(a)*armLen;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(ex,ey);
+    ctx.strokeStyle = armColor;
+    ctx.lineWidth = armW; ctx.lineCap='round'; ctx.stroke();
+    // arm highlight
+    ctx.strokeStyle = isAnom ? 'rgba(200,150,0,0.5)' : 'rgba(80,150,255,0.4)';
+    ctx.lineWidth = armW * 0.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(ex, ey, 5*S*V, 0, Math.PI*2);
+    ctx.fillStyle = isAnom ? '#d69b00' : '#64a8f5';
+    ctx.fill();
+  });
+
+  // ── Body ──
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i/8)*Math.PI*2 - Math.PI/8;
+    i===0 ? ctx.moveTo(Math.cos(a)*bodyR, Math.sin(a)*bodyR)
+           : ctx.lineTo(Math.cos(a)*bodyR, Math.sin(a)*bodyR);
+  }
+  ctx.closePath();
+  ctx.fillStyle = bodyColor;
+  ctx.fill();
+  ctx.strokeStyle = isAnom ? '#ffe060' : '#a0d0ff';
+  ctx.lineWidth = 2.5 * S; ctx.stroke();
+
+  // ── Body inner detail ──
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i/8)*Math.PI*2 - Math.PI/8;
+    const r2 = bodyR * 0.55;
+    i===0 ? ctx.moveTo(Math.cos(a)*r2, Math.sin(a)*r2)
+           : ctx.lineTo(Math.cos(a)*r2, Math.sin(a)*r2);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = isAnom ? 'rgba(255,200,0,0.4)' : 'rgba(140,200,255,0.35)';
+  ctx.lineWidth = 1 * S; ctx.stroke();
+
+  // ── Center LED ──
+  const ledGlow = ctx.createRadialGradient(0,0,0, 0,0, ledR*2.5);
+  ledGlow.addColorStop(0, isAnom ? '#fff080' : '#ffffff');
+  ledGlow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = ledGlow;
+  ctx.beginPath(); ctx.arc(0, 0, ledR*2.5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, ledR, 0, Math.PI*2);
+  ctx.fillStyle = isAnom ? '#ffee00' : '#e0f4ff'; ctx.fill();
+
+  // ── Propeller discs ──
+  armAngles.forEach(a => {
+    const px = Math.cos(a)*armLen, py = Math.sin(a)*armLen;
+
+    // Disc fill (semi-transparent blur)
+    ctx.beginPath(); ctx.arc(px, py, propR, 0, Math.PI*2);
+    ctx.fillStyle = isAnom ? 'rgba(255,176,0,0.28)' : 'rgba(90,180,255,0.24)';
+    ctx.fill();
+    // Disc rim
+    ctx.strokeStyle = isAnom ? 'rgba(255,210,60,0.9)' : 'rgba(130,220,255,0.9)';
+    ctx.lineWidth = 2.1 * S * V; ctx.stroke();
+
+    // Spinning blades
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(propAngle + a * 1.5);
+    // Blade 1
+    ctx.beginPath(); ctx.moveTo(-(propR-2*S), 0); ctx.lineTo(propR-2*S, 0);
+    ctx.strokeStyle = isAnom ? 'rgba(255,230,80,0.95)' : 'rgba(190,235,255,0.98)';
+    ctx.lineWidth = 5.5 * S * V; ctx.lineCap='round'; ctx.stroke();
+    // Blade 2 (perpendicular, slightly transparent)
+    ctx.rotate(Math.PI/2);
+    ctx.beginPath(); ctx.moveTo(-(propR-3*S), 0); ctx.lineTo(propR-3*S, 0);
+    ctx.strokeStyle = isAnom ? 'rgba(255,190,0,0.68)' : 'rgba(120,205,255,0.72)';
+    ctx.lineWidth = 4.4 * S * V; ctx.stroke();
+    ctx.restore();
+  });
+
+  ctx.restore();
+
+  // ── Thrust particles (drawn in world space) ──
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (p.r || 2), 0, Math.PI*2);
+    ctx.fillStyle = isAnom
+      ? `rgba(255,180,0,${p.life*0.7})`
+      : `rgba(80,180,255,${p.life*0.7})`;
+    ctx.fill();
+  });
+
+  if (idle) {
+    ctx.save();
+    ctx.font = `bold ${Math.max(12, Math.round(13*S))}px monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(150,205,255,0.86)';
+    ctx.fillText('DRONE IDLE HOVER · READY', cx, cy + 118*S);
+    ctx.restore();
+  }
+}
+
+function drawAnomalyPulse(W, H) {
+  const cx = droneX*W, cy = droneY*H;
+  const S = Math.min(W, H) / 400;
+  const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.006);
+  // Outer ring (expanding)
+  const r1 = (70 + pulse * 60) * S;
+  ctx.beginPath(); ctx.arc(cx, cy, r1, 0, Math.PI*2);
+  ctx.strokeStyle = `rgba(255,180,0,${0.55*pulse})`; ctx.lineWidth = 3*S; ctx.stroke();
+  // Middle ring
+  const r2 = (45 + pulse * 30) * S;
+  ctx.beginPath(); ctx.arc(cx, cy, r2, 0, Math.PI*2);
+  ctx.strokeStyle = `rgba(255,140,0,${0.4*pulse})`; ctx.lineWidth = 2*S; ctx.stroke();
+  // Inner ring (tight, bright)
+  const r3 = 28 * S;
+  ctx.beginPath(); ctx.arc(cx, cy, r3, 0, Math.PI*2);
+  ctx.strokeStyle = `rgba(255,220,0,${0.6 + 0.4*pulse})`; ctx.lineWidth = 2.5*S; ctx.stroke();
+  // Fill flash on beat
+  ctx.beginPath(); ctx.arc(cx, cy, r3, 0, Math.PI*2);
+  ctx.fillStyle = `rgba(255,200,0,${0.08*pulse})`; ctx.fill();
+}
+
+function updateWindParticles(W, H) {
+  const S = Math.min(W, H) / 400;
+  const maxP = Math.min(12 + Math.floor(windSpeed * 3), 55);
+  if (windParticles.length < maxP && state !== 'stopped') {
+    const len = (20 + Math.random() * 40) * S;
+    windParticles.push({
+      x: Math.random() * W * 0.1,
+      y: Math.random() * H,
+      speed: (1.5 + Math.random() * 2.5) * (windSpeed / 8) * S,
+      len,
+      alpha: 0.25 + Math.random() * 0.45,
+      w: (1 + Math.random() * 1.5) * S
+    });
+  }
+  windParticles.forEach(p => { p.x += p.speed; });
+  windParticles = windParticles.filter(p => p.x < W + 80);
+}
+function drawWindParticles(W, H) {
+  windParticles.forEach(p => {
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.len, p.y);
+    ctx.strokeStyle = `rgba(100,160,255,${p.alpha})`;
+    ctx.lineWidth = p.w; ctx.lineCap = 'round';
+    ctx.stroke();
+  });
+}
+
+function drawHUD(W, H) {
+  const S = Math.min(W, H) / 400;
+  const fontSize = Math.max(11, Math.round(13 * S));
+  const lineH   = Math.round(fontSize * 1.7);
+  const padX    = Math.round(12 * S);
+  const padY    = Math.round(10 * S);
+
+  const alt = 12 + (state==='running'||state==='anomaly' ? Math.sin(Date.now()*.0005)*.8 : 0);
+  const spd = 6.2 + (state==='running'||state==='anomaly' ? Math.sin(Date.now()*.0008)*.4 : 0);
+  const hdg = Math.round(((droneAngle * 180/Math.PI) + 180) % 360);
+  const T = t > 0 ? `T+ ${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}` : '--:--';
+
+  const isAnom = state === 'anomaly';
+  const hudColor = isAnom ? 'rgba(255,200,30,0.95)' : 'rgba(100,180,255,0.92)';
+  const bgColor  = isAnom ? 'rgba(40,20,0,0.6)'     : 'rgba(5,15,40,0.55)';
+
+  // helper: rounded rect without ctx.roundRect (Safari compat)
+  function rrect(x, y, w, h, r) {
+    r = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+w-r, y); ctx.arcTo(x+w, y, x+w, y+r, r);
+    ctx.lineTo(x+w, y+h-r); ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
+    ctx.lineTo(x+r, y+h); ctx.arcTo(x, y+h, x, y+h-r, r);
+    ctx.lineTo(x, y+r); ctx.arcTo(x, y, x+r, y, r);
+    ctx.closePath();
+  }
+
+  // ── Left HUD block ──
+  const leftLines = [
+    `ALT: ${alt.toFixed(1)} m`,
+    `SPD: ${spd.toFixed(1)} m/s`,
+    `HDG: ${hdg}°`,
+    T
+  ];
+  const lbW = 130 * S, lbH = lineH * leftLines.length + padY;
+  ctx.fillStyle = bgColor;
+  rrect(padX - 6*S, padY - 4*S, lbW, lbH, 4*S);
+  ctx.fill();
+  ctx.font = `${fontSize}px monospace`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  leftLines.forEach((line, i) => {
+    ctx.fillStyle = bgColor; // skip — already drawn
+    ctx.fillStyle = hudColor;
+    ctx.fillText(line, padX, padY + i * lineH);
+  });
+
+  // ── Right HUD block ──
+  const rightLines = [
+    `WPT: ${wpt}/8`,
+    `WIND: ${windSpeed} km/h`,
+    `PWR: ${Math.max(40, 74-Math.floor(t/10))}%`,
+    `Run #${runNum}`
+  ];
+  const rbW = 140 * S;
+  ctx.fillStyle = bgColor;
+  rrect(W - padX - rbW + 6*S, padY - 4*S, rbW, lbH, 4*S);
+  ctx.fill();
+  ctx.textAlign = 'right';
+  rightLines.forEach((line, i) => {
+    ctx.fillStyle = hudColor;
+    ctx.fillText(line, W - padX, padY + i * lineH);
+  });
+
+  // ── Anomaly banner ──
+  if (isAnom) {
+    const banFSize = Math.max(13, Math.round(15 * S));
+    const flash = 0.75 + 0.25 * Math.sin(Date.now() * 0.008);
+    ctx.font = `bold ${banFSize}px monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const banText = '▲ АНОМАЛИЯ ОБНАРУЖЕНА';
+    const bw = ctx.measureText(banText).width + 24*S;
+    const bh = banFSize + 12*S;
+    // Background
+    ctx.fillStyle = `rgba(80,40,0,${0.75*flash})`;
+    rrect(W/2 - bw/2, padY - 4*S, bw, bh, 4*S); ctx.fill();
+    ctx.strokeStyle = `rgba(255,180,0,${0.8*flash})`; ctx.lineWidth = 1.5*S; ctx.stroke();
+    // Text
+    ctx.fillStyle = `rgba(255,220,0,${flash})`;
+    ctx.fillText(banText, W/2, padY + 2*S);
+  }
+
+  // ── Pause indicator ──
+  if (isPaused && state !== 'pre') {
+    const pauseFSize = Math.max(16, Math.round(20 * S));
+    ctx.font = `bold ${pauseFSize}px monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const pt = '⏸  ПАУЗА';
+    const pw = ctx.measureText(pt).width + 32*S;
+    const ph = pauseFSize + 16*S;
+    ctx.fillStyle = 'rgba(20,16,0,0.7)';
+    rrect(W/2 - pw/2, H/2 - ph/2, pw, ph, 6*S); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,180,0,0.6)'; ctx.lineWidth = 1.5*S; ctx.stroke();
+    ctx.fillStyle = 'rgba(220,200,30,0.95)';
+    ctx.fillText(pt, W/2, H/2);
+  }
+
+  // ── Altitude bar (right edge) ──
+  const barW = Math.max(8, 10 * S);
+  const barH = H * 0.45, barY = H * 0.27;
+  const barX = W - padX - barW - 2*S;
+  ctx.strokeStyle = 'rgba(60,100,200,0.45)'; ctx.lineWidth = 1*S;
+  ctx.strokeRect(barX, barY, barW, barH);
+  const fillH = (alt / 20) * barH;
+  const barGrad = ctx.createLinearGradient(0, barY+barH, 0, barY+barH-fillH);
+  barGrad.addColorStop(0, isAnom ? 'rgba(200,130,0,0.6)' : 'rgba(40,100,200,0.55)');
+  barGrad.addColorStop(1, isAnom ? 'rgba(255,200,0,0.9)' : 'rgba(80,200,255,0.9)');
+  ctx.fillStyle = barGrad;
+  ctx.fillRect(barX, barY+barH-fillH, barW, fillH);
+  ctx.fillStyle = 'rgba(80,140,220,0.7)';
+  ctx.font = `${Math.max(9, Math.round(10*S))}px monospace`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('ALT', barX + barW/2, barY + barH + 4*S);
+}
+
+// Start animation loop always
+drawFrame();
+
+// ═══════════════════════════════════════════════════
+//  SIM LOGIC (same as before)
+// ═══════════════════════════════════════════════════
+setInterval(()=>{ document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8); }, 1000);
+
+function launchSim(){
+  if(state==='running'||state==='anomaly') return;
+  state='running'; isPaused=false; stateBeforePause='running'; t=0; wpt=1; currentWpt=0; trail=[];
+  droneX=WPT[0][0]; droneY=WPT[0][1];
+  document.body.classList.remove('anomaly');
+  id('sim-overlay').style.opacity='0';
+  setTimeout(()=>id('sim-overlay').style.display='none', 500);
+  setBanner('▶ СИМУЛЯЦИЯ АКТИВНА — прогон #'+runNum, '#061a08');
+  setSysStatus('ok','● Агент: RUNNING');
+  setStatusAll('ok');
+  id('t-pitch').className='t-val v-ok'; id('t-pitch').innerHTML='3.2<span class="t-unit">°</span>';
+  id('s-pitch').className='t-shape s-ok'; id('s-pitch').textContent='● НОРМА';
+  id('btn-anom').style.display='flex'; id('btn-launch').style.opacity='.4'; id('btn-launch').style.pointerEvents='none';
+  addLog('sys','[SYS] Запуск симуляции · прогон #'+runNum);
+  addLog('ok','[OK]  Агент Golem-v2.3 запущен'); addLog('ok','[OK]  WPT 1/8 · расчёт маршрута');
+  simTimer = setInterval(tickSim, 1000);
+  conOut('[SYS] Симуляция запущена · Run #'+runNum,'co-sys');
+  setActiveFlow('running');
+}
+
+function tickSim(){
+  if(isPaused) return; t++;
+  const mm=String(Math.floor(t/60)).padStart(2,'0'), ss=String(t%60).padStart(2,'0');
+  id('h-time').textContent='00:'+mm+':'+ss;
+  id('h-alt').textContent=(12+Math.sin(t*.1)*.8).toFixed(1);
+  id('h-spd').textContent=(6.2+Math.sin(t*.2)*.4).toFixed(1);
+  id('h-hdg').textContent=((140+t*2)%360).toString();
+  if(t%8===0) addLog('ok','[OK]  T+'+mm+':'+ss+' · агент в норме · WPT '+wpt+'/8');
+  if(t%20===0) addLog('sys','[SYS] ветер: '+windSpeed+' km/h · курс стабилен');
+  if(state==='running'){
+    setTelem('t-roll','s-roll',(2.1+Math.sin(t*.3)*.5).toFixed(1)+'°',10);
+    setTelem('t-pitch','s-pitch',(3.2+Math.sin(t*.4)*1.2).toFixed(1)+'°',10);
+    setTelem('t-yaw','s-yaw',(0.3+Math.random()*.1).toFixed(1)+'°/s',1);
+    setTelem('t-jit','s-jit',(4+Math.floor(Math.random()*3))+'ms',12);
+  }
+}
+
+function setTelem(valId,shapeId,val,warn){
+  const num=parseFloat(val), el=id(valId), sh=id(shapeId);
+  el.innerHTML=val.replace(/[°ms\/]/g,m=>`<span class="t-unit">${m}</span>`);
+  if(num>warn*1.4){el.className='t-val v-crit';sh.className='t-shape s-crit';sh.textContent='■ КРИТИЧНО';}
+  else if(num>warn){el.className='t-val v-warn';sh.className='t-shape s-warn';sh.textContent='▲ ПОВЫШЕН';}
+  else{el.className='t-val v-ok';sh.className='t-shape s-ok';sh.textContent='● НОРМА';}
+}
+
+function togglePause(){
+  if(state!=='running'&&state!=='paused'&&state!=='anomaly') return;
+  if(!isPaused) stateBeforePause = state === 'anomaly' ? 'anomaly' : 'running';
+  isPaused=!isPaused; state=isPaused?'paused':stateBeforePause;
+  id('pause-icon').textContent=isPaused?'▶':'⏸';
+  id('pause-label').textContent=isPaused?'Возобновить 3D':'Пауза 3D';
+  if(isPaused){
+    setBanner('⏸ ПАУЗА (Пробел для продолжения)','#1a1200');
+    setActiveFlow('paused');
+  } else if(state==='anomaly'){
+    setBanner('▲ АНОМАЛИЯ: PITCH EXCEEDED — оцените критичность!','#1a0e00');
+    setActiveFlow('anomaly');
+  } else {
+    setBanner('▶ СИМУЛЯЦИЯ АКТИВНА','#061a08');
+    setActiveFlow('running');
+  }
+  addLog(isPaused?'warn':'ok',isPaused?'[WARN] Пауза оператором':'[OK]  Возобновлено');
+  conOut(isPaused?'ПАУЗА':'ВОЗОБНОВЛЕНО',isPaused?'co-warn':'co-ok');
+}
+
+function triggerAnomaly(){
+  if(state==='pre'){
+    launchSim();
+    setTimeout(triggerAnomaly, 350);
+    return;
+  }
+  if(state==='paused' && stateBeforePause==='running'){
+    isPaused=false; state='running';
+  }
+  if(state!=='running') return;
+  state='anomaly'; stateBeforePause='anomaly'; droneAnomaly=true;
+  document.body.classList.add('anomaly');
+  setBanner('▲ АНОМАЛИЯ: PITCH EXCEEDED — оцените критичность!','#1a0e00');
+  setSysStatus('warn','▲ WARN: PITCH 11.4°');
+  id('t-pitch').className='t-val v-warn'; id('t-pitch').innerHTML='11.4<span class="t-unit">°</span>';
+  id('s-pitch').className='t-shape s-warn'; id('s-pitch').textContent='▲ ПОВЫШЕН';
+  id('si-pitch').className='si si-warn'; id('sh-pitch').className='si-shape sh-triangle';
+  id('sv-pitch').textContent='11.4°'; id('sv-pitch').className='si-val col-warn';
+  addLog('warn','[WARN] PITCH=11.4° · порог превышен (10°)');
+  addLog('warn','[WARN] Рекомендуется: set pitch_limit 14 или Emergency Stop');
+  conOut('[WARN] PITCH 11.4° > 10° — введите команду или нажмите E-Stop','co-warn');
+  setActiveFlow('anomaly');
+}
+
+function emergencyStop(){
+  if(state==='pre'){
+    setBanner('■ E-STOP НЕДОСТУПЕН: симуляция ещё не запущена','#180000');
+    conOut('■ Emergency Stop ожидает активный прогон','co-err');
+    setActiveFlow('pre');
+    return;
+  }
+  if(state==='pre'||state==='stopped') return;
+  clearInterval(simTimer); state='stopped'; droneAnomaly=false; isPaused=false;
+  document.body.classList.remove('anomaly');
+  setBanner('■ СТОП: Emergency Stop активирован (Ctrl+E)','#180000');
+  setSysStatus('crit','■ STOPPED');
+  const ov=id('sim-overlay');
+  ov.style.display='flex'; ov.style.opacity='0';
+  ov.textContent='■ СИМУЛЯЦИЯ ОСТАНОВЛЕНА · Emergency Stop';
+  ov.style.inset='0'; ov.style.left='0'; ov.style.bottom='0'; ov.style.transform='none';
+  ov.style.borderRadius='0'; ov.style.border='none'; ov.style.padding='0';
+  ov.style.background='rgba(18,0,0,.88)'; ov.style.color='#803030';
+  setTimeout(()=>ov.style.opacity='1',50);
+  id('anom-alert').style.display='none';
+  id('btn-anom').style.display='none'; id('btn-launch').style.opacity='1'; id('btn-launch').style.pointerEvents='all';
+  addLog('crit','[CRIT] Emergency Stop · агент остановлен');
+  addLog('sys','[SYS] Лог прогона #'+runNum+' сохранён');
+  setStatusAll('crit'); conOut('■ EMERGENCY STOP · Run #'+runNum+' остановлен','co-err');
+  setActiveFlow('stopped');
+}
+
+function exportPDF(){
+  id('pdf-run').textContent=runNum;
+  id('pdf-time').textContent=new Date().toTimeString().slice(0,5);
+  document.body.classList.add('pdf-mode');
+  setActiveFlow('pdf');
+}
+function closePDF(){ document.body.classList.remove('pdf-mode'); setActiveFlow(state); }
+
+function nextRun(){
+  clearInterval(simTimer); runNum++; t=0; wpt=0; isPaused=false; state='pre'; stateBeforePause='running'; droneAnomaly=false;
+  document.body.classList.remove('anomaly');
+  currentWpt=0; trail=[]; droneX=WPT[0][0]; droneY=WPT[0][1];
+  id('run-num').textContent=runNum; id('d-runs').textContent=runNum;
+  const ov=id('sim-overlay');
+  ov.style.display='flex'; ov.style.opacity='1';
+  ov.textContent='▷ Нажмите ЗАПУСТИТЬ ПРОГОН для старта';
+  ov.style.inset='auto'; ov.style.left='50%'; ov.style.bottom='18px'; ov.style.transform='translateX(-50%)';
+  ov.style.borderRadius='999px'; ov.style.border='1px solid rgba(70,105,170,.35)'; ov.style.padding='8px 16px';
+  ov.style.background='rgba(7,9,16,.88)'; ov.style.color='#334';
+  id('anom-alert').style.display='none';
+  id('btn-anom').style.display='none'; id('btn-launch').style.opacity='1'; id('btn-launch').style.pointerEvents='all';
+  id('h-time').textContent='--:--:--'; id('h-alt').textContent='--.-'; id('h-spd').textContent='--.-';
+  id('h-hdg').textContent='---'; id('h-pwr').textContent='--'; id('h-wpt').textContent='-'; id('h-eta').textContent='-:--';
+  setBanner('▷ ОЖИДАНИЕ ЗАПУСКА — прогон #'+runNum+' готов');
+  setSysStatus('ok','● Система: READY');
+  addLog('sys','[SYS] Прогон #'+runNum+' готов к запуску');
+  setStatusAll('ok'); conOut('[SYS] Готов к прогону #'+runNum,'co-sys');
+  id('pause-icon').textContent='⏸'; id('pause-label').textContent='Пауза 3D';
+  setActiveFlow('pre');
+}
+
+function toggleDemo(){
+  isDemo=!isDemo;
+  id('demo-toggle').classList.toggle('active',isDemo);
+  id('demo-overlay').style.display=isDemo?'flex':'none';
+  setActiveFlow(isDemo?'demo':state);
+}
+
+// Console
+const cmds = {
+  'status': ()=>{
+    const s=state==='running'?`[OK] агент: RUNNING · WPT ${wpt}/8`:state==='anomaly'?'[WARN] PITCH превышен':state==='stopped'?'[CRIT] STOPPED':'[SYS] READY';
+    conOut(s,state==='anomaly'?'co-warn':state==='stopped'?'co-err':'co-ok');
+  },
+  'reduce wind speed': (args)=>{
+    const v=parseInt(args)||6; windSpeed=v;
+    id('wind-val').textContent=v+' km/h · SE';
+    conOut(`→ wind_speed: ${v} km/h · применено`,'co-ok');
+    addLog('ok',`[OK]  CMD: reduce wind speed ${v} → applied`);
+  },
+  'set pitch_limit': (args)=>{
+    const v=parseInt(args)||14;
+    conOut(`→ pitch_limit: ${v}° · применено`,'co-ok');
+    addLog('ok',`[OK]  pitch_limit = ${v}°`);
+    if(state==='anomaly'){
+      state='running'; droneAnomaly=false;
+      setBanner('▶ СИМУЛЯЦИЯ АКТИВНА','#061a08'); id('anom-alert').style.display='none';
+      setSysStatus('ok','● Агент: RUNNING');
+      id('si-pitch').className='si si-ok'; id('sh-pitch').className='si-shape sh-circle';
+      id('sv-pitch').textContent='9.8°'; id('sv-pitch').className='si-val col-ok';
+      addLog('ok','[OK]  Аномалия устранена командой консоли');
+      document.body.classList.remove('anomaly');
+      setActiveFlow('running');
+    }
+  },
+  'set alt_max': (args)=>conOut(`→ alt_max: ${parseInt(args)||15}м · применено`,'co-ok'),
+  'agent restart': ()=>{ conOut('→ Перезапуск агента...','co-warn'); setTimeout(()=>conOut('→ Golem-v2.3 активен','co-ok'),1200); },
+  'pdf': ()=>exportPDF(),
+  'help': ()=>conOut('Команды: status, reduce wind speed N, set pitch_limit N, set alt_max N, agent restart, pdf','co-sys'),
+};
+
+document.getElementById('con-input').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    const raw=e.target.value.trim(); if(!raw) return;
+    conOut('golem> '+raw,'co-cmd'); cmdHistory.unshift(raw); histIdx=-1; renderHist();
+    let matched=false;
+    for(const [k,fn] of Object.entries(cmds)){
+      if(raw.toLowerCase().startsWith(k)){ fn(raw.slice(k.length).trim()); matched=true; break; }
+    }
+    if(!matched) conOut(`→ Неизвестная команда: "${raw}". Введите "help"`,'co-err');
+    e.target.value='';
+  } else if(e.key==='ArrowUp'){ histIdx=Math.min(histIdx+1,cmdHistory.length-1); e.target.value=cmdHistory[histIdx]||''; e.preventDefault();
+  } else if(e.key==='ArrowDown'){ histIdx=Math.max(histIdx-1,-1); e.target.value=histIdx>=0?cmdHistory[histIdx]:''; e.preventDefault();
+  } else if(e.key==='Tab'){ e.preventDefault(); const v=e.target.value.toLowerCase(); const m=Object.keys(cmds).find(k=>k.startsWith(v)); if(m) e.target.value=m+' '; }
+});
+
+function fillCmd(s){ id('con-input').value=s; id('con-input').focus(); }
+function renderHist(){ const r=id('hist-row'); r.innerHTML=''; cmdHistory.slice(0,5).forEach(c=>{const d=document.createElement('div');d.className='hc';d.textContent=c;d.onclick=()=>{id('con-input').value=c;id('con-input').focus();};r.appendChild(d);}); }
+function conOut(txt,cls){ const out=id('console-out'); const d=document.createElement('div'); d.className=cls||'co-sys'; d.textContent=txt; out.appendChild(d); out.scrollTop=out.scrollHeight; }
+
+document.addEventListener('keydown', e=>{
+  if(document.activeElement===id('con-input')) return;
+  if(e.code==='Space'){ e.preventDefault(); togglePause(); }
+  if(e.ctrlKey&&e.key==='e'){ e.preventDefault(); emergencyStop(); }
+  if(e.ctrlKey&&e.key==='r'){ e.preventDefault(); launchSim(); }
+  if(e.ctrlKey&&e.key==='a'){ e.preventDefault(); triggerAnomaly(); }
+  if(e.ctrlKey&&e.key==='p'){ e.preventDefault(); exportPDF(); }
+});
+
+function id(x){ return document.getElementById(x); }
+function setBanner(txt,bg){const b=id('state-banner');b.textContent=txt;b.style.background=bg||'#0a0c14';b.style.color=bg?'#a0b0c0':'#445';}
+function setSysStatus(type,txt){
+  const el=id('sys-status'); el.textContent=txt;
+  if(type==='ok'){el.style.background='#0a1f14';el.style.color='#50b070';el.style.borderColor='#14402a';}
+  if(type==='warn'){el.style.background='#1a1200';el.style.color='#c0a020';el.style.borderColor='#5a4000';}
+  if(type==='crit'){el.style.background='#1a0808';el.style.color='#c05050';el.style.borderColor='#5a1010';}
+}
+function addLog(type,txt){const list=id('log-list');const d=document.createElement('div');d.className='log-e l-'+(type==='crit'?'crit':type==='warn'?'warn':type==='sys'?'sys':'ok');d.textContent=txt;list.appendChild(d);list.scrollTop=list.scrollHeight;}
+function setStatusAll(type){
+  ['agent','pitch','conn'].forEach(n=>{
+    id('si-'+n).className='si si-'+type;
+    id('sh-'+n).className='si-shape '+(type==='ok'?'sh-circle':type==='warn'?'sh-triangle':'sh-square');
+    id('sv-'+n).className='si-val col-'+type;
+  });
+  id('sv-agent').textContent=type==='ok'?'READY':type==='warn'?'WARN':'STOPPED';
+  id('sv-conn').textContent=type==='ok'?'4ms':type==='warn'?'12ms':'--';
+}
+function setActiveFlow(next){
+  const key = next === 'demo' ? 'pdf' : next === 'paused' ? 'running' : next;
+  document.querySelectorAll('.flow-step').forEach(step=>{
+    step.classList.toggle('active', step.dataset.flow === key);
+  });
+}
+function focusFlow(next){
+  if(next === 'pre'){
+    setActiveFlow('pre');
+    setBanner('▷ PRE-FLIGHT: среда загружена, checklist готов к запуску');
+    conOut('[SYS] Pre-flight checklist: OK · Ctrl+R для запуска','co-sys');
+  }
+}
+function selectPersona(el, note){
+  document.querySelectorAll('.persona-chip').forEach(chip=>chip.classList.remove('active'));
+  el.classList.add('active');
+  id('persona-note').textContent = note;
+  conOut('[UX] '+note,'co-sys');
+}
+</script>
+</body>
+</html>
