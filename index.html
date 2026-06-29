@@ -6,22 +6,22 @@
 <title>Project Golem — Интерактивный прототип</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e0;height:100vh;display:flex;flex-direction:column;overflow:hidden;user-select:none;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none;}
 
 /* ─── BANNER ── */
 #state-banner{text-align:center;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px;background:#0a0c14;border-bottom:1px solid #1a1c28;color:#445;transition:background .4s,color .4s;}
 
 /* Scenario rail */
-#scenario-rail{display:grid;grid-template-columns:minmax(210px,280px) 1fr minmax(180px,260px);gap:6px;padding:6px;background:#080a12;border-bottom:1px solid #161928;flex-shrink:0;}
-.rail-card{background:#0c0f18;border:1px solid #171b2b;border-radius:7px;padding:7px 9px;min-width:0;}
-.rail-title{font-size:8px;text-transform:uppercase;letter-spacing:.11em;color:#30384d;font-weight:800;margin-bottom:5px;}
+#scenario-rail{display:grid;grid-template-columns:210px 1fr 210px;gap:5px;padding:4px 5px;background:#080a12;border-bottom:1px solid #161928;flex-shrink:0;}
+.rail-card{background:#0c0f18;border:1px solid #171b2b;border-radius:6px;padding:5px 7px;min-width:0;}
+.rail-title{font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:#30384d;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .persona-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
-.persona-chip{border:1px solid #1d2638;background:#101521;border-radius:5px;padding:5px 6px;cursor:pointer;transition:all .18s;}
+.persona-chip{border:1px solid #1d2638;background:#101521;border-radius:5px;padding:3px 5px;cursor:pointer;transition:all .18s;}
 .persona-chip:hover,.persona-chip.active{border-color:#4266a8;background:#13223a;}
-.persona-name{font-size:10px;color:#7ea6dc;font-weight:800;}
-.persona-need{font-size:8px;color:#465267;line-height:1.35;margin-top:1px;}
+.persona-name{font-size:9px;color:#7ea6dc;font-weight:800;}
+.persona-need{display:none;}
 .flow-track{display:flex;gap:4px;align-items:stretch;height:100%;}
-.flow-step{flex:1;border:1px solid #1c2232;background:#0b0e16;border-radius:5px;padding:5px 6px;cursor:pointer;min-width:0;transition:all .18s;}
+.flow-step{flex:1;border:1px solid #1c2232;background:#0b0e16;border-radius:5px;padding:4px 5px;cursor:pointer;min-width:0;transition:all .18s;}
 .flow-step:hover,.flow-step.active{border-color:#5476b6;background:#101a2d;}
 .flow-step.warn.active{border-color:#a88418;background:#181306;}
 .flow-step.crit.active{border-color:#913333;background:#180909;}
@@ -29,14 +29,14 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e
 .flow-label{font-size:9px;color:#72809a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
 .flow-step.active .flow-label{color:#b6c8e8;}
 .scenario-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
-.mini-action{background:#101521;border:1px solid #20283a;border-radius:5px;color:#7188ad;font-size:9px;font-weight:700;padding:6px 7px;cursor:pointer;text-align:left;}
+.mini-action{background:#101521;border:1px solid #20283a;border-radius:5px;color:#7188ad;font-size:9px;font-weight:700;padding:4px 6px;cursor:pointer;text-align:left;}
 .mini-action:hover{filter:brightness(1.25);border-color:#405d93;}
 .mini-action.warn{color:#b99b26;border-color:#4e3a09;background:#171205;}
 .mini-action.crit{color:#d48a8a;border-color:#593030;background:#180909;}
 .mini-action.demo{color:#67a7d8;border-color:#164064;background:#071522;}
 
 /* ─── BLOCK 1 ── */
-#block1{background:#0a0c14;border-bottom:1px solid #1a1c28;padding:0 14px;height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;}
+#block1{background:#0a0c14;border-bottom:1px solid #1a1c28;padding:0 12px;height:40px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;}
 .logo{font-size:14px;font-weight:800;color:#5070e0;letter-spacing:.06em;}
 .nav-tabs{display:flex;height:100%;}
 .nav-tab{padding:0 12px;font-size:11px;display:flex;align-items:center;color:#445;border-bottom:2px solid transparent;cursor:pointer;}
@@ -49,7 +49,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e
 .demo-btn.active{background:#103050;border-color:#4090d0;color:#70c0f0;}
 
 /* ─── WORKSPACE ── */
-#workspace{display:grid;grid-template-columns:200px 1fr 240px;grid-template-rows:1fr 1fr;gap:5px;padding:5px;flex:1;min-height:0;}
+#workspace{display:grid;grid-template-columns:170px minmax(0,1fr) 210px;grid-template-rows:1fr 1fr;gap:5px;padding:5px;flex:1;min-height:0;}
 .block{background:#12141e;border:1px solid #1a1c2a;border-radius:7px;padding:9px;overflow:hidden;display:flex;flex-direction:column;gap:6px;}
 .blk-title{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#2a3040;font-weight:700;flex-shrink:0;}
 
@@ -97,7 +97,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e
 .l-sys {background:#080a14;border-color:#14183a;color:#30406a;}
 
 /* ─── BLOCK 6 ── */
-#block6{background:#0a0c14;border:2px solid #283870;border-radius:9px;padding:9px 13px;margin:0 5px 5px;display:grid;grid-template-columns:180px 1fr 180px;gap:10px;position:relative;min-height:200px;flex-shrink:0;}
+#block6{background:#0a0c14;border:2px solid #283870;border-radius:9px;padding:8px 11px;margin:0 5px 5px;display:grid;grid-template-columns:165px minmax(0,1fr) 165px;gap:8px;position:relative;min-height:150px;max-height:165px;flex-shrink:0;}
 #b6-label{position:absolute;top:-9px;left:16px;background:#283870;color:#8090d0;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:1px 8px;border-radius:3px;}
 
 /* E-Stop */
@@ -131,7 +131,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e
 .con-header{display:flex;justify-content:space-between;align-items:center;}
 .con-title{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#2a3040;font-weight:700;}
 .con-badge{background:#0a1428;color:#4060a0;font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid #142050;}
-#console-out{background:#060810;border:1px solid #10121e;border-radius:4px;padding:5px 7px;font-family:monospace;font-size:10px;height:82px;overflow-y:auto;display:flex;flex-direction:column;gap:1px;}
+#console-out{background:#060810;border:1px solid #10121e;border-radius:4px;padding:5px 7px;font-family:monospace;font-size:10px;height:54px;overflow-y:auto;display:flex;flex-direction:column;gap:1px;}
 .co-sys{color:#202a50;}.co-ok{color:#306080;}.co-warn{color:#806010;}.co-cmd{color:#8090a0;}.co-err{color:#803030;}
 #console-input-row{display:flex;align-items:center;gap:4px;background:#060810;border:1px solid #203080;border-radius:4px;padding:4px 7px;}
 .con-prompt{color:#3050c0;font-family:monospace;font-size:11px;font-weight:700;flex-shrink:0;}
@@ -148,7 +148,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#0e1018;color:#c8d0e
 /* Actions */
 #actions-col{display:flex;flex-direction:column;gap:4px;}
 .act-title{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#2a3040;font-weight:700;margin-bottom:1px;}
-.act-btn{width:100%;padding:6px 9px;border-radius:5px;font-size:10px;font-weight:600;border:1px solid;display:flex;align-items:center;gap:6px;cursor:pointer;transition:filter .15s;}
+.act-btn{width:100%;padding:4px 7px;border-radius:5px;font-size:10px;font-weight:600;border:1px solid;display:flex;align-items:center;gap:6px;cursor:pointer;transition:filter .15s;}
 .act-btn:hover{filter:brightness(1.3);}
 .act-btn:active{filter:brightness(1.7);}
 .act-btn .bi{font-size:12px;flex-shrink:0;}
@@ -188,6 +188,16 @@ body.anomaly #anom-alert{display:block;}
   #block2,#block3,#block4,#block5{grid-column:1;grid-row:auto;}
   #block6{grid-template-columns:1fr;min-height:0;}
   .col-div{display:none;}
+}
+@media (max-height: 820px){
+  #scenario-rail{grid-template-columns:180px 1fr 180px;padding:3px 5px;}
+  #block1{height:36px;}
+  #block6{min-height:132px;max-height:142px;padding:7px 10px;}
+  #console-out{height:42px;}
+  .estop-note,.proto-hint,.kbd-row,.act-btn .bs,.act-btn .bk{display:none;}
+  .act-btn{padding:4px 7px;}
+  #estop-btn{padding:9px 5px;}
+  .mission-box{line-height:1.45;}
 }
 </style>
 </head>
@@ -425,14 +435,17 @@ let particles = [];
 let windParticles = [];
 let scanAngle = 0;
 let hoverPhase = 0;
+let lastFrameAt = 0;
+const FRAME_MS = 1000 / 30;
 
 // Resize canvas to match container
 function resizeCanvas() {
   const wrap = document.getElementById('sim-wrap');
   const r = wrap.getBoundingClientRect();
   if (r.width > 0 && r.height > 0) {
-    canvas.width = r.width;
-    canvas.height = r.height;
+    const scale = Math.min(1, 900 / Math.max(r.width, r.height));
+    canvas.width = Math.max(320, Math.floor(r.width * scale));
+    canvas.height = Math.max(220, Math.floor(r.height * scale));
   }
 }
 
@@ -443,61 +456,68 @@ _ro.observe(document.getElementById('sim-wrap'));
 setTimeout(resizeCanvas, 100);
 
 // ─── DRAW LOOP ──────────────────────────────────────
-function drawFrame() {
-  const W = canvas.width, H = canvas.height;
-  if (!W || !H) { animFrame = requestAnimationFrame(drawFrame); return; }
-
-  ctx.clearRect(0, 0, W, H);
-
-  // Background
-  const bg = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*.7);
-  bg.addColorStop(0, '#0d1020');
-  bg.addColorStop(1, '#060810');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // Grid
-  drawGrid(W, H);
-
-  // Radar sweep
-  if (state !== 'stopped') {
-    drawRadarSweep(W, H);
-    scanAngle += state === 'pre' ? 0.004 : 0.014;
+function drawFrame(now=0) {
+  if (now - lastFrameAt < FRAME_MS) {
+    animFrame = requestAnimationFrame(drawFrame);
+    return;
   }
+  lastFrameAt = now;
+  try {
+    const W = canvas.width, H = canvas.height;
+    if (!W || !H) { animFrame = requestAnimationFrame(drawFrame); return; }
 
-  // Route path
-  drawRoute(W, H);
+    ctx.clearRect(0, 0, W, H);
 
-  // Trail
-  drawTrail(W, H);
+    // Cheap background fill keeps the prototype responsive on large screens.
+    ctx.fillStyle = '#070a12';
+    ctx.fillRect(0, 0, W, H);
 
-  // Wind particles
-  updateWindParticles(W, H);
-  drawWindParticles(W, H);
+    // Grid
+    drawGrid(W, H);
 
-  // Drone is visible even before launch: idle hover makes the simulation feel alive.
-  if (state === 'pre') {
-    updateIdleDrone(W, H);
-    drawDrone(W, H, true);
-  } else {
-    updateDrone(W, H);
-    drawDrone(W, H, false);
+    // Radar sweep
+    if (state === 'running' || state === 'anomaly') {
+      drawRadarSweep(W, H);
+      scanAngle += 0.014;
+    }
+
+    // Route path
+    drawRoute(W, H);
+
+    // Trail
+    drawTrail(W, H);
+
+    // Wind particles
+    updateWindParticles(W, H);
+    drawWindParticles(W, H);
+
+    // Drone is visible even before launch: idle hover makes the simulation feel alive.
+    if (state === 'pre') {
+      updateIdleDrone(W, H);
+      drawDrone(W, H, true);
+    } else {
+      updateDrone(W, H);
+      drawDrone(W, H, false);
+    }
+
+    // Anomaly glow effect
+    if (state === 'anomaly') {
+      drawAnomalyPulse(W, H);
+    }
+
+    // HUD overlay
+    drawHUD(W, H);
+  } catch (err) {
+    console.error(err);
+    addLog('crit','[DRAW] '+err.message);
   }
-
-  // Anomaly glow effect
-  if (state === 'anomaly') {
-    drawAnomalyPulse(W, H);
-  }
-
-  // HUD overlay
-  drawHUD(W, H);
 
   animFrame = requestAnimationFrame(drawFrame);
 }
 
 function drawGrid(W, H) {
-  const step = Math.round(Math.min(W, H) / 13);
-  ctx.strokeStyle = 'rgba(50,80,160,0.22)';
+  const step = Math.round(Math.min(W, H) / 9);
+  ctx.strokeStyle = 'rgba(50,80,160,0.15)';
   ctx.lineWidth = 1;
   for (let x = 0; x < W; x += step) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
@@ -505,37 +525,20 @@ function drawGrid(W, H) {
   for (let y = 0; y < H; y += step) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
-  // Brighter crosshair
-  ctx.strokeStyle = 'rgba(60,100,200,0.18)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
 }
 
 function drawRadarSweep(W, H) {
   const cx = droneX * W, cy = droneY * H; // sweep follows drone
-  const r = Math.max(W, H) * 0.9;
+  const r = Math.max(W, H) * 0.45;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(scanAngle);
-  // Wider, brighter sweep wedge
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-  g.addColorStop(0, droneAnomaly ? 'rgba(200,140,0,0.14)' : 'rgba(40,130,255,0.13)');
-  g.addColorStop(0.5, droneAnomaly ? 'rgba(200,140,0,0.05)' : 'rgba(40,130,255,0.04)');
-  g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.arc(0, 0, r, -Math.PI/5, Math.PI/5);
+  ctx.arc(0, 0, r, -Math.PI/7, Math.PI/7);
   ctx.closePath();
-  ctx.fillStyle = g;
+  ctx.fillStyle = droneAnomaly ? 'rgba(210,145,0,0.08)' : 'rgba(50,135,255,0.07)';
   ctx.fill();
-  // Leading edge line
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(Math.cos(Math.PI/5) * r, Math.sin(Math.PI/5) * r);
-  ctx.strokeStyle = droneAnomaly ? 'rgba(220,160,0,0.3)' : 'rgba(60,160,255,0.3)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
   ctx.restore();
 }
 
@@ -616,10 +619,10 @@ function updateIdleDrone(W, H) {
   droneY = base[1] + Math.cos(hoverPhase) * 0.010;
   if (Math.random() < 0.28) {
     trail.push([droneX, droneY]);
-    if (trail.length > 26) trail.shift();
+    if (trail.length > 14) trail.shift();
   }
   const S = Math.min(W, H) / 400;
-  if (Math.random() < 0.3) {
+  if (Math.random() < 0.08) {
     particles.push({
       x: droneX * W + (Math.random() - 0.5) * 34 * S,
       y: droneY * H + 22 * S + Math.random() * 12 * S,
@@ -645,7 +648,7 @@ function updateDrone(W, H) {
   if (dist < 0.015) {
     currentWpt = (currentWpt + 1) % WPT.length;
     wpt = currentWpt + 1;
-    id('h-wpt').textContent = wpt;
+    setText('h-wpt', wpt);
   } else {
     droneAngle = Math.atan2(dy, dx);
     droneX += (dx/dist) * speed;
@@ -653,9 +656,9 @@ function updateDrone(W, H) {
   }
 
   // Add to trail (every few frames)
-  if (Math.random() < 0.68) {
+  if (Math.random() < 0.32) {
     trail.push([droneX, droneY]);
-    if (trail.length > 120) trail.shift();
+    if (trail.length > 52) trail.shift();
   }
 
   // Prop spin
@@ -664,16 +667,16 @@ function updateDrone(W, H) {
   // Add thrust particles — scaled to canvas size
   const S = Math.min(W, H) / 400; // scale factor
   const armPx = 42 * S;
-  if (!isPaused && Math.random() < 0.82) {
-    for (let i = 0; i < 4; i++) {
+  if (!isPaused && Math.random() < 0.2) {
+    for (let i = 0; i < 2; i++) {
       const arm = (Math.PI/4) + i*(Math.PI/2);
       const ax = droneX*W + Math.cos(droneAngle+arm)*armPx;
       const ay = droneY*H + Math.sin(droneAngle+arm)*armPx;
       particles.push({
         x:ax, y:ay,
         vx:(Math.random()-.5)*2*S, vy:(Math.random()-.5)*2*S + 1.5*S,
-        life:1, maxLife:18+Math.random()*18,
-        r: 2.5*S
+        life:1, maxLife:14+Math.random()*10,
+        r: 2*S
       });
     }
   }
@@ -691,22 +694,11 @@ function drawDrone(W, H, idle=false) {
   const propR  = 25 * S * V;
   const bodyR  = 19 * S * V;
   const ledR   =  6 * S * V;
-  const glowR  = 95 * S * V;
 
   const armAngles = [Math.PI/4, 3*Math.PI/4, 5*Math.PI/4, 7*Math.PI/4];
   const isAnom = droneAnomaly;
-  const propColor  = isAnom ? '#ffcc00' : '#60c0ff';
   const bodyColor  = isAnom ? '#c09000' : '#4878e0';
   const armColor   = isAnom ? '#806000' : '#3060b0';
-  const glowColor0 = isAnom ? 'rgba(255,180,0,0.45)' : idle ? 'rgba(40,140,255,0.28)' : 'rgba(40,140,255,0.45)';
-  const glowColor1 = isAnom ? 'rgba(255,120,0,0.0)'  : 'rgba(40,100,255,0.0)';
-
-  // ── Big glow under drone ──
-  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-  glow.addColorStop(0, glowColor0);
-  glow.addColorStop(1, glowColor1);
-  ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(cx, cy, glowR, 0, Math.PI*2); ctx.fill();
 
   ctx.save();
   ctx.beginPath();
@@ -762,11 +754,6 @@ function drawDrone(W, H, idle=false) {
   ctx.lineWidth = 1 * S; ctx.stroke();
 
   // ── Center LED ──
-  const ledGlow = ctx.createRadialGradient(0,0,0, 0,0, ledR*2.5);
-  ledGlow.addColorStop(0, isAnom ? '#fff080' : '#ffffff');
-  ledGlow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = ledGlow;
-  ctx.beginPath(); ctx.arc(0, 0, ledR*2.5, 0, Math.PI*2); ctx.fill();
   ctx.beginPath(); ctx.arc(0, 0, ledR, 0, Math.PI*2);
   ctx.fillStyle = isAnom ? '#ffee00' : '#e0f4ff'; ctx.fill();
 
@@ -776,7 +763,7 @@ function drawDrone(W, H, idle=false) {
 
     // Disc fill (semi-transparent blur)
     ctx.beginPath(); ctx.arc(px, py, propR, 0, Math.PI*2);
-    ctx.fillStyle = isAnom ? 'rgba(255,176,0,0.28)' : 'rgba(90,180,255,0.24)';
+    ctx.fillStyle = isAnom ? 'rgba(255,176,0,0.18)' : 'rgba(90,180,255,0.16)';
     ctx.fill();
     // Disc rim
     ctx.strokeStyle = isAnom ? 'rgba(255,210,60,0.9)' : 'rgba(130,220,255,0.9)';
@@ -798,6 +785,7 @@ function drawDrone(W, H, idle=false) {
     ctx.restore();
   });
 
+  ctx.restore();
   ctx.restore();
 
   // ── Thrust particles (drawn in world space) ──
@@ -825,26 +813,14 @@ function drawAnomalyPulse(W, H) {
   const cx = droneX*W, cy = droneY*H;
   const S = Math.min(W, H) / 400;
   const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.006);
-  // Outer ring (expanding)
-  const r1 = (70 + pulse * 60) * S;
-  ctx.beginPath(); ctx.arc(cx, cy, r1, 0, Math.PI*2);
-  ctx.strokeStyle = `rgba(255,180,0,${0.55*pulse})`; ctx.lineWidth = 3*S; ctx.stroke();
-  // Middle ring
-  const r2 = (45 + pulse * 30) * S;
-  ctx.beginPath(); ctx.arc(cx, cy, r2, 0, Math.PI*2);
-  ctx.strokeStyle = `rgba(255,140,0,${0.4*pulse})`; ctx.lineWidth = 2*S; ctx.stroke();
-  // Inner ring (tight, bright)
-  const r3 = 28 * S;
-  ctx.beginPath(); ctx.arc(cx, cy, r3, 0, Math.PI*2);
+  const r = (45 + pulse * 35) * S;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
   ctx.strokeStyle = `rgba(255,220,0,${0.6 + 0.4*pulse})`; ctx.lineWidth = 2.5*S; ctx.stroke();
-  // Fill flash on beat
-  ctx.beginPath(); ctx.arc(cx, cy, r3, 0, Math.PI*2);
-  ctx.fillStyle = `rgba(255,200,0,${0.08*pulse})`; ctx.fill();
 }
 
 function updateWindParticles(W, H) {
   const S = Math.min(W, H) / 400;
-  const maxP = Math.min(12 + Math.floor(windSpeed * 3), 55);
+  const maxP = state === 'pre' ? 6 : Math.min(18, 6 + Math.floor(windSpeed * 1.2));
   if (windParticles.length < maxP && state !== 'stopped') {
     const len = (20 + Math.random() * 40) * S;
     windParticles.push({
@@ -991,10 +967,43 @@ drawFrame();
 // ═══════════════════════════════════════════════════
 setInterval(()=>{ document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8); }, 1000);
 
+function resetSimModel(){
+  clearInterval(simTimer);
+  simTimer = null;
+  t = 0;
+  wpt = 1;
+  currentWpt = 0;
+  trail = [];
+  particles = [];
+  windParticles = [];
+  droneAnomaly = false;
+  isPaused = false;
+  stateBeforePause = 'running';
+  droneX = WPT[0][0];
+  droneY = WPT[0][1];
+  droneAngle = 0;
+}
+
+function resetOverlayCompact(text){
+  const ov = id('sim-overlay');
+  ov.style.display = 'flex';
+  ov.style.opacity = '1';
+  ov.textContent = text;
+  ov.style.inset = 'auto';
+  ov.style.left = '50%';
+  ov.style.bottom = '18px';
+  ov.style.transform = 'translateX(-50%)';
+  ov.style.borderRadius = '999px';
+  ov.style.border = '1px solid rgba(70,105,170,.35)';
+  ov.style.padding = '8px 16px';
+  ov.style.background = 'rgba(7,9,16,.76)';
+  ov.style.color = '#6f8fc6';
+}
+
 function launchSim(){
   if(state==='running'||state==='anomaly') return;
-  state='running'; isPaused=false; stateBeforePause='running'; t=0; wpt=1; currentWpt=0; trail=[];
-  droneX=WPT[0][0]; droneY=WPT[0][1];
+  resetSimModel();
+  state='running';
   document.body.classList.remove('anomaly');
   id('sim-overlay').style.opacity='0';
   setTimeout(()=>id('sim-overlay').style.display='none', 500);
@@ -1014,10 +1023,10 @@ function launchSim(){
 function tickSim(){
   if(isPaused) return; t++;
   const mm=String(Math.floor(t/60)).padStart(2,'0'), ss=String(t%60).padStart(2,'0');
-  id('h-time').textContent='00:'+mm+':'+ss;
-  id('h-alt').textContent=(12+Math.sin(t*.1)*.8).toFixed(1);
-  id('h-spd').textContent=(6.2+Math.sin(t*.2)*.4).toFixed(1);
-  id('h-hdg').textContent=((140+t*2)%360).toString();
+  setText('h-time','00:'+mm+':'+ss);
+  setText('h-alt',(12+Math.sin(t*.1)*.8).toFixed(1));
+  setText('h-spd',(6.2+Math.sin(t*.2)*.4).toFixed(1));
+  setText('h-hdg',((140+t*2)%360).toString());
   if(t%8===0) addLog('ok','[OK]  T+'+mm+':'+ss+' · агент в норме · WPT '+wpt+'/8');
   if(t%20===0) addLog('sys','[SYS] ветер: '+windSpeed+' km/h · курс стабилен');
   if(state==='running'){
@@ -1088,7 +1097,7 @@ function emergencyStop(){
     return;
   }
   if(state==='pre'||state==='stopped') return;
-  clearInterval(simTimer); state='stopped'; droneAnomaly=false; isPaused=false;
+  clearInterval(simTimer); simTimer=null; state='stopped'; droneAnomaly=false; isPaused=false;
   document.body.classList.remove('anomaly');
   setBanner('■ СТОП: Emergency Stop активирован (Ctrl+E)','#180000');
   setSysStatus('crit','■ STOPPED');
@@ -1116,20 +1125,15 @@ function exportPDF(){
 function closePDF(){ document.body.classList.remove('pdf-mode'); setActiveFlow(state); }
 
 function nextRun(){
-  clearInterval(simTimer); runNum++; t=0; wpt=0; isPaused=false; state='pre'; stateBeforePause='running'; droneAnomaly=false;
+  resetSimModel();
+  runNum++; wpt=0; state='pre';
   document.body.classList.remove('anomaly');
-  currentWpt=0; trail=[]; droneX=WPT[0][0]; droneY=WPT[0][1];
   id('run-num').textContent=runNum; id('d-runs').textContent=runNum;
-  const ov=id('sim-overlay');
-  ov.style.display='flex'; ov.style.opacity='1';
-  ov.textContent='▷ Нажмите ЗАПУСТИТЬ ПРОГОН для старта';
-  ov.style.inset='auto'; ov.style.left='50%'; ov.style.bottom='18px'; ov.style.transform='translateX(-50%)';
-  ov.style.borderRadius='999px'; ov.style.border='1px solid rgba(70,105,170,.35)'; ov.style.padding='8px 16px';
-  ov.style.background='rgba(7,9,16,.88)'; ov.style.color='#334';
+  resetOverlayCompact('▷ Нажмите ЗАПУСТИТЬ ПРОГОН для старта');
   id('anom-alert').style.display='none';
   id('btn-anom').style.display='none'; id('btn-launch').style.opacity='1'; id('btn-launch').style.pointerEvents='all';
-  id('h-time').textContent='--:--:--'; id('h-alt').textContent='--.-'; id('h-spd').textContent='--.-';
-  id('h-hdg').textContent='---'; id('h-pwr').textContent='--'; id('h-wpt').textContent='-'; id('h-eta').textContent='-:--';
+  setText('h-time','--:--:--'); setText('h-alt','--.-'); setText('h-spd','--.-');
+  setText('h-hdg','---'); setText('h-pwr','--'); setText('h-wpt','-'); setText('h-eta','-:--');
   setBanner('▷ ОЖИДАНИЕ ЗАПУСКА — прогон #'+runNum+' готов');
   setSysStatus('ok','● Система: READY');
   addLog('sys','[SYS] Прогон #'+runNum+' готов к запуску');
@@ -1207,6 +1211,7 @@ document.addEventListener('keydown', e=>{
 });
 
 function id(x){ return document.getElementById(x); }
+function setText(x, value){ const el=id(x); if(el) el.textContent=value; }
 function setBanner(txt,bg){const b=id('state-banner');b.textContent=txt;b.style.background=bg||'#0a0c14';b.style.color=bg?'#a0b0c0':'#445';}
 function setSysStatus(type,txt){
   const el=id('sys-status'); el.textContent=txt;
